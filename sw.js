@@ -1,4 +1,4 @@
-const CACHE="kelimelik-v4";
+const CACHE="kelimelik-v5";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 
 self.addEventListener("install",e=>{
@@ -15,7 +15,10 @@ self.addEventListener("activate",e=>{
 self.addEventListener("fetch",e=>{
   const req=e.request;
   if(req.method!=="GET")return;
-  if(req.mode==="navigate"||req.destination==="document"){
+
+  // Sayfanın kendisi: ÖNCE AĞ. Yeni sürüm varsa anında gelir,
+  // internet yoksa önbellekten açılır.
+  if(req.mode==="navigate"||(req.destination==="document")){
     e.respondWith(
       fetch(req).then(res=>{
         const cp=res.clone();
@@ -25,6 +28,8 @@ self.addEventListener("fetch",e=>{
     );
     return;
   }
+
+  // İkon, manifest vb: önce önbellek
   e.respondWith(
     caches.match(req,{ignoreSearch:true}).then(hit=>
       hit || fetch(req).then(res=>{
